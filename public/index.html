@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=BBH+Sans+Bogle&display=swap" rel="stylesheet">
+    <title>Collaborative Song Builder</title>
+    <style>
+        body {
+            letter-spacing: 5px;
+            font-family: "BBH Sans Bogle", sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 50px;
+            background-color: #1f1e1e;
+        }
+        h1, p {
+            letter-spacing: 5px;
+            color: #fbed71;
+            text-align: center;
+        }
+        .current-song {
+            letter-spacing: 5px;
+            background: rgb(249, 251, 187);
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 24px;
+            text-align: center;
+            min-height: 60px;
+        }
+        .piano-section {
+            background: rgb(249, 251, 187);
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .piano {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto;
+            position: relative;
+            height: 200px;
+            width: 420px;
+        }
+        .key {
+            cursor: pointer;
+            border: 2px solid #333;
+            transition: all 0.1s;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 10px;
+            font-weight: bold;
+        }
+        .white-key {
+            letter-spacing:0px;
+            width: 60px;
+            height: 200px;
+            background: white;
+            position: relative;
+        }
+        .white-key:hover {
+            background: #f0f0f0;
+        }
+        .white-key:active {
+            background: #e0e0e0;
+            transform: translateY(2px);
+        }
+        .black-key {
+            letter-spacing: 0px;
+            width: 35px;
+            height: 120px;
+            background: #333;
+            color: white;
+            position: absolute;
+            z-index: 1;
+        }
+        .black-key:hover {
+            background: #555;
+        }
+        .black-key:active {
+            background: #666;
+            transform: translateY(2px);
+        }
+        .black-key[data-note="C#"] { left: 42px; } 
+        .black-key[data-note="D#"] { left: 102px; }
+        .black-key[data-note="F#"] { left: 222px; }
+        .black-key[data-note="G#"] { left: 282px; }
+        .black-key[data-note="A#"] { left: 342px; }
+        
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            font-family: "BBH Sans Bogle", sans-serif;
+            letter-spacing: 1px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #play-song {
+            background-color: #FF9800;
+        }
+        #play-song:hover {
+            background-color: #e68900;
+        }
+        .all-notes {
+            letter-spacing: 2px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .all-notes div {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <h1>Collaborative Song Builder</h1>
+    <p>Isn't this cute to create a song together :D</p>
+    <div class="current-song">
+        <h2>Current Song:</h2>
+        <div id="current-song">Loading...</div>
+    </div>
+
+    <div class="controls">
+        <button id="play-song">▶ Play Song</button>
+    </div>
+
+    <div class="piano-section">
+        <h3 style="text-align: center;">Click a key to add a note:</h3>
+        <div class="piano">
+            <div class="key white-key" data-note="C">C</div>
+            <div class="key white-key" data-note="D">D</div>
+            <div class="key white-key" data-note="E">E</div>
+            <div class="key white-key" data-note="F">F</div>
+            <div class="key white-key" data-note="G">G</div>
+            <div class="key white-key" data-note="A">A</div>
+            <div class="key white-key" data-note="B">B</div>
+            
+            <div class="key black-key" data-note="C#">C#</div>
+            <div class="key black-key" data-note="D#">D#</div>
+            <div class="key black-key" data-note="F#">F#</div>
+            <div class="key black-key" data-note="G#">G#</div>
+            <div class="key black-key" data-note="A#">A#</div>
+        </div>
+    </div>
+
+    <div class="all-notes">
+        <h3>All Notes Added:</h3>
+        <div id="all-notes"></div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
