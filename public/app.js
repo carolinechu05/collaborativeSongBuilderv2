@@ -1,25 +1,33 @@
-window.addEventListener('load',() => {
-    // Audio context for playing sounds
-    // https://developer.mozilla.org/en-US/docs/Web/API/AudioContext
+window.addEventListener('load', () => {
+
+    // 3) CLIENT-SIDE SOCKET CONNECTION
+    let socket = io();
+    
+    socket.on('connect', function() {
+        console.log("Connected to server!");
+    });
+
+    // 7) CLIENT-SIDE "ON" EVENT - Listen for 'newNote' from server
+    socket.on('newNote', (data) => {
+        console.log('New note from another user:', data.note);
+        
+        // Play the note and update display
+        playNote(data.note);
+        loadSong();
+        
+        // // Show notification
+        // alert('Someone added: ' + data.note);
+    });
+
+    // Audio setup
     const audioContext = new (window.AudioContext)();
     
-    // Note frequencies
     const noteFrequencies = {
-        'C': 261.63,
-        'C#': 277.18,
-        'D': 293.66,
-        'D#': 311.13,
-        'E': 329.63,
-        'F': 349.23,
-        'F#': 369.99,
-        'G': 392.00,
-        'G#': 415.30,
-        'A': 440.00,
-        'A#': 466.16,
-        'B': 493.88
+        'C': 261.63, 'C#': 277.18, 'D': 293.66, 'D#': 311.13,
+        'E': 329.63, 'F': 349.23, 'F#': 369.99, 'G': 392.00,
+        'G#': 415.30, 'A': 440.00, 'A#': 466.16, 'B': 493.88
     };
 
-    // Function to play a note
     function playNote(note) {
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
@@ -37,15 +45,9 @@ window.addEventListener('load',() => {
         oscillator.stop(audioContext.currentTime + 0.5);
     }
 
-    // Load the current song when page loads
     loadSong();
 
-    // Auto-refresh every 3 seconds to see others' contributions
-    setInterval(() => {
-        loadSong();
-    }, 3000);
-
-    // Add click listeners to all piano keys
+    // Piano key click listeners
     const keys = document.querySelectorAll('.key');
     keys.forEach(key => {
         key.addEventListener('click', () => {
@@ -56,34 +58,32 @@ window.addEventListener('load',() => {
     });
 
     function addNoteToSong(note) {
-        //creating the object
-        let obj = {"note": note};
-
-        //stringify the object
+        let obj = { "note": note };
         let jsonData = JSON.stringify(obj);
 
-        //fetch to route addNote
+        // Save to database
         fetch('/addNote', {
             method: 'POST',
-            headers: {
-                "Content-type": "application/json"
-            },
+            headers: { "Content-type": "application/json" },
             body: jsonData
         })
         .then(response => response.json())
         .then(data => {
             console.log(data);
             loadSong();
+            
+            // 4) CLIENT-SIDE "EMIT" EVENT - Send to server
+            socket.emit('noteAdded', { note: note });
         });
     }
 
-    document.getElementById("play-song").addEventListener('click', () =>{
+    document.getElementById("play-song").addEventListener('click', () => {
         fetch("/getNotes")
-        .then(res=>res.json())
-        .then(data=> {
+        .then(res => res.json())
+        .then(data => {
             let notes = data.data;
             let delay = 0;
-            for (let i=0; i<notes.length; i++){
+            for (let i = 0; i < notes.length; i++) {
                 setTimeout(() => {
                     playNote(notes[i].note);
                 }, delay);
@@ -93,25 +93,21 @@ window.addEventListener('load',() => {
     });
 
     function loadSong() {
-        //get info on ALL the notes
         fetch("/getNotes")
-        .then(res=>res.json())
-        .then(data=> {
+        .then(res => res.json())
+        .then(data => {
             document.getElementById("current-song").innerHTML = "";
-            console.log(data.data);
             
             let songString = "";
-            for (let i=0; i<data.data.length; i++){
+            for (let i = 0; i < data.data.length; i++) {
                 songString += data.data[i].note + " ";
             }
-
             document.getElementById("current-song").innerHTML = songString;
 
-            // Show all notes with dates
             document.getElementById("all-notes").innerHTML = "";
-            for (let i=0; i<data.data.length; i++){
+            for (let i = 0; i < data.data.length; i++) {
                 let noteDiv = document.createElement('div');
-                noteDiv.innerHTML = (i+1) + ". " + data.data[i].note + " <small>(" + data.data[i].date + ")</small>";
+                noteDiv.innerHTML = (i + 1) + ". " + data.data[i].note + " <small>(" + data.data[i].date + ")</small>";
                 document.getElementById("all-notes").appendChild(noteDiv);
             }
         });

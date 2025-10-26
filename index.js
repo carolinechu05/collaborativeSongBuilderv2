@@ -1,46 +1,63 @@
-import express from 'express'
-import { Low } from 'lowdb'
-import { JSONFile } from 'lowdb/node'
+import express from 'express';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
+import { Low } from 'lowdb';
+import { JSONFile } from 'lowdb/node';
 
 const app = express();
 
-//DB - 1 - connect to the DB
-const defaultData = {songNotes:[]};
+// 1) SERVER-SIDE SETUP EXPRESS & SOCKET.IO
+const httpServer = createServer(app);
+const io = new Server(httpServer);
+
+// DB setup
+const defaultData = { songNotes: [] };
 const adapter = new JSONFile("db.json");
 const db = new Low(adapter, defaultData);
 
-// to parse JSON
 app.use(express.json());
 
-//add route to get all notes
-app.get('/getNotes', (req,res)=> {
-    //DB - 3 - fetch from the DB
+// 2) SERVER-SIDE SOCKET CONNECTION
+io.on('connection', (socket) => {
+    console.log('User connected:', socket.id);
+
+    // 5) SERVER-SIDE "ON" EVENT - Listen for 'noteAdded' from client
+    socket.on('noteAdded', (data) => {
+        console.log('Received note from client:', data.note);
+        
+        // 6) SERVER-SIDE "EMIT" EVENT - Send to all other clients
+        socket.broadcast.emit('newNote', {
+            note: data.note
+        });
+    });
+
+    socket.on('disconnect', () => {
+        console.log('User disconnected');
+    });
+});
+
+// Regular routes
+app.get('/getNotes', (req, res) => {
     db.read()
-    .then(() => {
-        let obj = {data: db.data.songNotes}
-        res.json(obj);
-    })
-})
+        .then(() => {
+            res.json({ data: db.data.songNotes });
+        });
+});
 
-app.post('/addNote', (req,res)=>{
-    console.log(req.body);
-    let currentDate = Date();
+app.post('/addNote', (req, res) => {
     let obj = {
-        date: currentDate,
+        date: Date(),
         note: req.body.note
-    }
-
-    //DB - 2 - add value to the DB
+    };
     db.data.songNotes.push(obj);
     db.write()
-    .then(() => {
-        res.json({task:"success"});
-    })
-})
+        .then(() => {
+            res.json({ task: "success" });
+        });
+});
 
-// Static files
 app.use('/', express.static('public'));
 
-app.listen(3000,()=>{
-    console.log('listening at localhost:3000');
-})
+httpServer.listen(3000, () => {
+    console.log('Server listening at localhost:3000');
+});
